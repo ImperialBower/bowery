@@ -1105,9 +1105,10 @@ impl Game {
         }
     }
 
-    /// Play mode: pays the hand, moves the button to the next seated player,
-    /// and deals the next hand from a seeded shuffle. Stacks carry over;
-    /// players with no chips leave.
+    /// Play mode: pays the hand, moves the big blind to the next player, and
+    /// deals the next hand from a seeded shuffle. The button follows the big
+    /// blind (TDA 2024 Rule 32), so it can rest on an empty chair. Stacks carry
+    /// over; players with no chips leave.
     ///
     /// # Errors
     ///
@@ -1153,7 +1154,7 @@ impl Game {
         if live.session.count_funded() < 2 {
             return Err(GameError::TableBroken);
         }
-        Self::move_button(&mut live.session.table);
+        live.session.advance_button()?;
         self.hand_number += 1;
         let session = &mut live.session;
         let (base, log_from) = Self::deal(
@@ -1490,20 +1491,6 @@ impl Game {
     )]
     fn amount(chips: usize) -> f64 {
         chips as f64
-    }
-
-    /// Moves the button to the next occupied chair.
-    fn move_button(table: &mut Table) {
-        for _ in 0..table.seats.size() {
-            table.button_up();
-            if table
-                .seats
-                .get_seat(table.button)
-                .is_some_and(|chair| !chair.is_empty())
-            {
-                return;
-            }
-        }
     }
 
     /// The street being bet at moment `index` of `line`: the last street dealt

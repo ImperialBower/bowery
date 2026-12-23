@@ -2,7 +2,7 @@
 name = "bowery"
 version = "0.3.0"
 edition = "2024"
-rust-version = "1.99.0"
+rust-version = "1.100.1"
 description = "One poker table control, configured not compiled: <bowery-table>."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ImperialBower/bowery"
@@ -29,12 +29,12 @@ wasm = ["dep:wasm-bindgen", "dep:serde_json"]
 [dependencies]
 # The set pkcore's `make check-wasm` builds: no hup-charts (15.8 MB), no
 # rayon, no entropy. `equity` stays on so the bots play at full strength.
-pkcore = { version = "0.20.0", default-features = false, features = ["hand-histories", "bot-profiles", "equity"] }
+pkcore = { version = "0.25.1", default-features = false, features = ["hand-histories", "bot-profiles", "equity"] }
 serde = { version = "1.0", features = ["derive"] }
 # pkcore's YAML crate, so a config and its inline `hand:` parse the same way.
 serde_yaml_bw = "2.5"
 uuid = { version = "1.22", default-features = false }
-rand = { version = "0.9", default-features = false, features = ["small_rng"] }
+rand = { version = "0.10", default-features = false }
 serde_json = { version = "1.0", optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 

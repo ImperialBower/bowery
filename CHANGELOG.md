@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking: `pkcore` bumped from `0.20.0` to `0.25.1`.** bowery's public API
+  carries pkcore types (`Table`, `PlayerAction`, `PKError`), so a caller that
+  also depends on pkcore must bump both together. `rand` goes to `0.10` with
+  it. The MSRV is now Rust `1.100.1`, pkcore's.
+
+### Fixed
+
+- **`Game::next_hand` no longer makes a player miss or repeat the big blind.**
+  The big blind now moves one player per hand (TDA 2024 Rule 32, dead button),
+  through pkcore's `PokerSession::advance_button`. Before, the button moved to
+  the next occupied chair, so with empty chairs one player could post the big
+  blind twice in a row. The button can now rest on an empty chair; no seat
+  shows the dealer mark for that hand.
+
+### Security
+
+- `serde_json` `1.0.157` in the lock file, for RUSTSEC-2026-0649, -0650 and
+  -0659.
+
 ## [0.3.0] - 2026-10-25
 
 ### Changed
