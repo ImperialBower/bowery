@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
 ### Changed
 
 - **Breaking: `pkcore` bumped from `0.20.0` to `0.25.1`.** bowery's public API

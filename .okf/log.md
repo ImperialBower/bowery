@@ -40,3 +40,5 @@
 
 ## 2026-12-23
 * **Update**: pkcore 0.25.1, `rand` 0.10, MSRV 1.100.1. `next_hand` uses `PokerSession::advance_button`; the `move_button` loop is gone, because it skipped or repeated a big blind past empty chairs (TDA 2024 Rule 32). The button can rest on an empty chair. See [game](concepts/game.md) and [toolchain](decisions/toolchain.md).
+* **Update**: the browser proof uses Playwright 1.66.1 (1.59.1 cannot install on `ubuntu-latest`, now Ubuntu 26.04) and `tests/e2e/server.py`, not `python3 -m http.server`: its queue of 5 connections dropped requests, seen as "Failed to fetch" and a timeout in a random test.
+* **Update**: v0.4.0 prepared: `Cargo.toml`, `npm/package.json`, the README's CDN link and the four guides' pins at 0.4.0, `CHANGELOG.md` § `[0.4.0] - 2026-12-23`. `make ayce` and `make dist` green (wasm 1,295,124 bytes, gate 1,425,491); `cargo publish --dry-run` 103 files, `npm pack --dry-run` 9 files, `MANIFEST.sha256` verifies. See [release](processes/release.md).
