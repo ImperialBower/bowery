@@ -17,8 +17,11 @@ timestamp: '2026-10-22T00:00:00Z'
 - **Off the record** a `Live` holds a `PokerSession` built from the cursor's
   table at the takeover. Its deck is the hand's own, so the board stays the
   record's. Bots act on the game's `SmallRng`.
-- **Play** is a `Live` with no record; `next_hand` calls `end_hand`, moves
-  the button to the next occupied chair and shuffles on the same `SmallRng`.
+- **Play** is a `Live` with no record; `next_hand` calls `end_hand`, then
+  `PokerSession::advance_button`, and shuffles on the same `SmallRng`. The big
+  blind moves one player per hand (TDA 2024 Rule 32), so the button can rest
+  on an empty chair. Call `advance_button` once: a loop that looks for an
+  occupied chair skips a big blind.
 
 ## The end of a hand
 

@@ -375,6 +375,70 @@ fn game__next_hand_on_a_broken_table_changes_nothing() {
     assert_eq!(Err(GameError::TableBroken), game.next_hand());
 }
 
+impl Fixture {
+    /// Four players at 1/2, button on seat 0. Seat 1 has one chip, so the small
+    /// blind is all in from the post, and every other hand beats it. The hand
+    /// is played out and seat 1 is broke.
+    fn small_blind_busts() -> Game {
+        // Dealt from the small blind: 2♣3♦, T♠4♦, 9♠5♦, 8♠4♥. Each street has
+        // its burn first; the board is K♣ Q♦ 7♥ 6♠ J♣.
+        let front = [
+            "2♣", "T♠", "9♠", "8♠", "3♦", "4♦", "5♦", "4♥", "2♥", "K♣", "Q♦", "7♥", "2♦", "6♠",
+            "3♥", "J♣",
+        ];
+        let rest = DECK.split_whitespace().filter(|card| !front.contains(card));
+        let deck: Vec<&str> = front.into_iter().chain(rest).collect();
+        let mut game = Self::play(&format!(
+            "mode: play\nseat: 0\n\
+             table: {{ seats: 4, button: 0, stakes: {{ small_blind: 1.0, big_blind: 2.0 }} }}\n\
+             players:\n  - {{ seat: 0, stack: 200 }}\n  - {{ seat: 1, stack: 1, bot: abc }}\n  \
+             - {{ seat: 2, stack: 200, bot: abc }}\n  - {{ seat: 3, stack: 200, bot: abc }}\n\
+             deck: {}\n",
+            deck.join(" ")
+        ));
+        Self::finish(&mut game, Self::check_or_call);
+        let broke: Vec<u8> = (0..4)
+            .filter(|seat| Self::chips(&game, *seat) == 0)
+            .collect();
+        assert_eq!(vec![1], broke);
+        game
+    }
+
+    fn chips(game: &Game, seat: u8) -> usize {
+        game.table().seats.get_seat(seat).unwrap().player.chips
+    }
+}
+
+/// TDA 2024 Rule 32: the big blind moves one player per hand, so the button may
+/// rest on the chair a busted player left. Moving it on to a player would make
+/// seat 3 miss its big blind.
+#[test]
+fn game__next_hand_after_the_small_blind_busts_skips_no_big_blind() {
+    let mut game = Fixture::small_blind_busts();
+
+    game.next_hand().unwrap();
+
+    assert_eq!(3, game.table().determine_big_blind());
+    assert_eq!(2, game.table().seats.get_seat(3).unwrap().player.bet);
+    assert_eq!(1, game.table().button, "a dead button");
+}
+
+#[test]
+fn game__hand_with_a_dead_button_plays_to_the_end() {
+    let mut game = Fixture::small_blind_busts();
+    game.next_hand().unwrap();
+
+    Fixture::finish(&mut game, Fixture::check_or_call);
+
+    let chips: usize = [0, 2, 3]
+        .iter()
+        .map(|seat| Fixture::chips(&game, *seat))
+        .sum();
+    assert_eq!(601, chips);
+    game.next_hand().unwrap();
+    assert_eq!(0, game.table().determine_big_blind());
+}
+
 #[test]
 fn game__next_hand_only_in_play() {
     let mut game = Fixture::the_hand("mode: replay\nstart: 24\n");
@@ -560,8 +624,12 @@ players:
         .sum();
     assert_eq!(6_000, chips);
     assert_eq!(0, game.table().pot);
+    assert_eq!(2, game.table().determine_big_blind());
     game.next_hand().unwrap();
-    assert_eq!(0, game.table().button);
+    // With the button on seat 0, seat 2 would post the big blind twice in a row.
+    assert_eq!(5, game.table().determine_big_blind());
+    assert_eq!(2, game.table().determine_small_blind());
+    assert_eq!(1, game.table().button);
 }
 
 #[test]

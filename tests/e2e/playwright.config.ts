@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'python3 -m http.server -d site 8766',
+    command: 'python3 tests/e2e/server.py site 8766',
     cwd: path.join(__dirname, '..', '..'),
     url: 'http://localhost:8766/index.html',
     reuseExistingServer: !process.env.CI,

@@ -414,7 +414,7 @@ impl Renderer {
         match face {
             CardFace::Up(card) => {
                 let text = card.to_string();
-                let suit: String = text.chars().last().map(String::from).unwrap_or_default();
+                let suit: String = text.chars().last().map_or_default(String::from);
                 let rank = match text.trim_end_matches(suit.as_str()) {
                     "T" => "10".to_string(),
                     rank => rank.to_string(),
